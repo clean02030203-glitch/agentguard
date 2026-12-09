@@ -1,4 +1,4 @@
-"""AgentGuard v0.2.3（本機版）：AI coding agent 權限掃描＋Claude Code 攔截 hook。只用標準函式庫。
+"""AgentGuard v0.2.4（本機版）：AI coding agent 權限掃描＋Claude Code 攔截 hook。只用標準函式庫。
 
 用法：
   python agentguard.py scan [資料夾 ...] [--json]   掃描 agent 設定（另含使用者家目錄的 ~/.claude ~/.codex ~/.gemini）
@@ -6,7 +6,7 @@
   python agentguard.py log [筆數]                   看稽核紀錄（~/.agentguard/audit.jsonl；環境變數 AGENTGUARD_AUDIT 可改位置）
 專案根目錄可放 .agentguard.json：{"deny_paths": [regex...], "deny_commands": [regex...]}，hook 會額外套用。
 """
-import hashlib, json, os, re, sys, tomllib, datetime as dt
+import hashlib, json, os, re, sys, datetime as dt  # tomllib（3.11+）只在掃 Codex 設定時載入，hook 不能依賴它
 from pathlib import Path
 
 HOME = Path.home()
@@ -104,6 +104,10 @@ def check_file(p, findings):
         if not cfg.get("hooks", {}).get("PreToolUse"):
             add("low", "AG006", "沒有 PreToolUse hook：agent 執行的指令沒有攔截與稽核紀錄")
     if p.parent.name == ".codex" and p.suffix == ".toml":
+        try:
+            import tomllib
+        except ImportError:
+            return add("low", "AG000", "需要 Python 3.11+ 才能解析 Codex config.toml，已略過")
         try:
             cfg = tomllib.loads(text)
         except tomllib.TOMLDecodeError:

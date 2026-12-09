@@ -1,9 +1,9 @@
 # AgentGuard
 
 Local-first permission scanner and `PreToolUse` guard hook for AI coding agents (Claude Code, Codex CLI, Gemini CLI).
-Single file, Python 3.11+ standard library only, no network access.
+Single file, Python 3.9+ standard library only (parsing Codex `config.toml` needs 3.11+), no network access.
 
-> Status: v0.2.3 prototype. It reduces *accidental* damage. It is **not** a security sandbox — a determined agent can
+> Status: v0.2.4 prototype. It reduces *accidental* damage. It is **not** a security sandbox — a determined agent can
 > bypass text-based rules (e.g. via variables, scripts written to disk, or other interpreters).
 
 ## What it does

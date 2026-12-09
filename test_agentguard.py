@@ -83,6 +83,12 @@ def test_hook_process():
         assert run_hook('{"tool_name":"Bash","tool_input":{"command":"rm -rf / \\ud800"}}', audit).returncode == 2
         assert run_hook('{"tool_name":"Bash","tool_input":{"command":"ls \\ud800"}}', audit).returncode == 0
         assert len(audit.read_text(encoding="utf-8").splitlines()) == 16       # 9 + 5 壞規則 + 2 surrogate，沒有漏記
+        # Python < 3.11 沒有 tomllib：hook 仍要擋（v0.2.3 會 ImportError → exit 1 → 放行）
+        sim = "import sys,runpy; sys.modules['tomllib']=None; sys.argv=['x','hook']; runpy.run_path(sys.argv.pop(), run_name='__main__')"
+        r = subprocess.run([sys.executable, "-c", sim.replace("sys.argv.pop()", repr(ag.__file__))],
+                           input=b'{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}}', capture_output=True,
+                           env=dict(os.environ, AGENTGUARD_AUDIT=str(audit)))
+        assert r.returncode == 2, r
 
 
 def test_project_policy_and_scan():
